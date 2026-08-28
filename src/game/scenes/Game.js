@@ -7,7 +7,7 @@ import Food from '../entities/Food';
 export class Game extends Scene
 {
     constructor ()
-    {i
+    {
         super('Game');
     }
 

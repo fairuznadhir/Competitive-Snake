@@ -4,13 +4,13 @@ import { GameOver } from './scenes/GameOver';
 import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
 
-// Import komponen inti pembuatan Game dari library Phaser
-import { AUTO, Game, Scale } from 'phaser';
+// Import semua dari phaser
+import * as Phaser from 'phaser';
 
 // Ini adalah variabel Konfigurasi Utama (Game Config) yang menentukan wujud awal canvas Phaser
 // Info lanjut bisa dibaca di: https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config = {
-    type: AUTO, 
+    type: Phaser.AUTO, 
     width: 1024,
     height: 768,
     
@@ -21,8 +21,8 @@ const config = {
     
     // Konfigurasi Scale (Ukuran Layar) 
     scale: {
-        mode: Scale.FIT,
-        autoCenter: Scale.CENTER_BOTH
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH
     },
     
     // Daftar file urutan scene (Layar/Kondisi) yang dimuat dalam game.
@@ -37,7 +37,7 @@ const config = {
 
 const StartGame = (parent) => {
     // Membuat instance Game baru dengan memasukkan konfigurasi yang diracik di atas
-    return new Game({ ...config, parent });
+    return new Phaser.Game({ ...config, parent });
 }
 
 export default StartGame;
