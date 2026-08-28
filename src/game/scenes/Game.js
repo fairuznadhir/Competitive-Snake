@@ -3,30 +3,25 @@ import PlayerSnake from '../entities/PlayerSnake';
 import BotSnake from '../entities/BotSnake';
 import Food from '../entities/Food';
 
-// Game class diturunkan dari Phaser Scene
-// Ini adalah tempat logika inti gameplay berjalan (detak interval waktu, tabrakan, kontrol kamera)
+// logika inti gameplay berjalan (detak interval waktu, tabrakan, kontrol kamera)
 export class Game extends Scene
 {
     constructor ()
-    {
-        // Memanggil induk dengan ID scene 'Game' yang unik, agar bisa dialihkan nanti
+    {i
         super('Game');
     }
 
-    // `create()` adalah fungsi bawaan Phaser yang akan dijalankan satu kali saat scene ini dimulai
     create ()
     {
-        // 1. INisialisasi Grid dan Ukuran Peta (Board)
+        // Inisialisasi Grid dan Ukuran Peta (Board)
         this.cellSize = 32; // 1 Kotak adalah 32x32 piksel
         
-        // Peta/layar berukuran 1024x768, kita hitung ada berapa kolom (Width) dan baris (Height)
+        // Peta/layar berukuran 1024x768
         this.gridWidth = 1024 / this.cellSize; 
         this.gridHeight = 768 / this.cellSize;
 
-        // 2. Menggambar Latar Belakang Kotak-kotak Hijau
-        // Membuat object graphics untuk menggambar kotak manual
+        // Menggambar Kotak-kotak Hijau
         const graphics = this.add.graphics();
-        // Definisi 2 warna hijau klasik untuk kotak selang seling
         const color1 = 0xaad751; // Hijau muda (light)
         const color2 = 0xa2d149; // Hijau agak gelap
 
@@ -40,24 +35,22 @@ export class Game extends Scene
                 graphics.fillRect(col * this.cellSize, row * this.cellSize, this.cellSize, this.cellSize);
             }
         }
-        // Letakkan papan grafik ini di layer urutan 0 (paling bawah di belakang segalanya)
+        // Letakkan papan grafik ini di layer urutan 0 
         graphics.setDepth(0);
 
-        // 3. Inisiasi Entitas Karakter dalam Game (Player, Bot, Makanan)
+        // Inisiasi Entitas Karakter dalam Game (Player, Bot, Makanan)
         
         // Player diletakkan di koordinat x:5, y:12 dan diberikan warna natural tanpa tint (0xffffff)
-        // serta diinisialisasi bergerak dan ekornya searah sumbu x positif (ke kanan)
         this.player = new PlayerSnake(this, 5, 12, 0xffffff, 1, 0);
 
         // Bot diletakkan di koordinat x:26, y:12 dan diberi tint abu-abu gelap agar sedikit terbedakan warnanya (0xaaaaaa)
-        // Diinisialisasikan kebalikan pemain, yaitu bergerak ke arah kiri (-1)
         this.bot = new BotSnake(this, 26, 12, 0xaaaaaa, this.gridWidth, this.gridHeight, -1, 0);
 
         // Buat apel lalu jalankan fungsi `spawn` dengan menyertakan posisi semua ular agar tak bertabrakan
         this.food = new Food(this, this.gridWidth, this.gridHeight);
         this.food.spawn([this.player, this.bot]);
 
-        // 4. Inisiasi UI Timer / Waktu Main
+        // Inisiasi UI Timer / Waktu Main
         this.timeLeft = 60; // Game berjalan 60 detik
         
         // Buat Teks timer di atas layar, di tengah atas.
@@ -74,14 +67,13 @@ export class Game extends Scene
             loop: true
         });
 
-        // 5. Inisiasi Teks UI Skor (Panjang)
+        // Inisiasi Teks UI Skor (Panjang)
         this.scoreText = this.add.text(512, 60, `Player: ${this.player.getLength()} | Bot: ${this.bot.getLength()}`, {
             fontFamily: 'Arial', fontSize: 24, color: '#ffffff',
             stroke: '#000000', strokeThickness: 4
         }).setOrigin(0.5).setDepth(20);
 
-        // 6. Inisiasi Sistem Gerak Berbasis Jeda Waktu (TICK SYSTEM)
-        // Pada game snake klasik, ular meloncat tiap selang beberapa milidetik. Semakin kecil angkanya, game makin ngebut.
+        // Inisiasi Sistem Gerak Berbasis Jeda Waktu (TICK SYSTEM)
         this.tickTimer = this.time.addEvent({
             delay: 150, // Setiap 150 milidetik panggil fungsi `gameTick`
             callback: this.gameTick,
@@ -91,10 +83,10 @@ export class Game extends Scene
 
         this.isGameOver = false;
 
-        // 7. Buat UI D-Pad di layar khusus untuk pemain Mobile / Smartphone
+        // Buat UI D-Pad di layar khusus untuk pemain Mobile / Smartphone
         this.createMobileControls();
         
-        // 8. Gambarkan wujud ular (posisi awal) ke layar sebelum tick dimulai
+        // Gambarkan wujud ular (posisi awal) ke layar sebelum tick dimulai
         this.player.draw(this.cellSize);
         this.bot.draw(this.cellSize);
     }
@@ -122,7 +114,7 @@ export class Game extends Scene
             
             // Pasang event pendengar input layar hp: saat disentuh
             btn.on('pointerdown', () => {
-                btn.fillAlpha = 0.7; // Brighter when pressed (Buat agak pekat)
+                btn.fillAlpha = 0.7; // Ubah opacity tombol agar terlihat ditekan
                 if (!this.isGameOver) this.player.setDirection(dirX, dirY); // Ganti arah ular pemain
             });
             // Saat jari dilepas atau keluar tombol, kembalikan warna aslinya
@@ -150,16 +142,13 @@ export class Game extends Scene
         }
     }
 
-    // `update()` adalah metode dari Phaser yang berjalan SECARA CONTINUOUS, secepat render FPS layar.
-    // Di sinilah tempat tepat mengecek respons input dari keyboard secara instan (real-time).
     update(time, delta) {
         if (!this.isGameOver) {
-            // Akan segera meneruskan tekanan tombol keyboard untuk mereset "NextDirection" dari player.
+            // meneruskan tekanan tombol keyboard untuk mereset "NextDirection" dari player.
             this.player.handleInput(); 
         }
     }
 
-    // Inilah letak utama seluruh pergerakan mekanik logika game Snake. 
     // Berjalan patah-patah per 150 ms (karena ditaruh di event timer tick)
     gameTick() {
         if (this.isGameOver) return;
@@ -201,7 +190,6 @@ export class Game extends Scene
         }
 
         // Jika bukan Head to Head, cek apakah nabrak badan samping musuh
-        // (Misal: kepala pemain menabrak sembarang titik badan/ekor si bot)
         if (!headToHead && this.checkBodyCollision(this.player, this.bot)) {
             playerDied = true;
         }
@@ -231,7 +219,7 @@ export class Game extends Scene
                 // Bot mati duluan
                 this.endGame("Player Wins!");
             }
-            return; // Karena GameOver, proses eksekusi terputus, hiraukan kode bawah (makanan)
+            return; 
         }
 
         // Cek apakah ada yang memakan makanan (Posisi kepalanya tepat berada di atas koordinat apel)
@@ -302,14 +290,14 @@ export class Game extends Scene
         this.isGameOver = true;
         this.tickTimer.remove(); // Hancurkan Timer Tick GameLoop! Semuanya langsung berhenti.
         
-        // Kita beri jeda efek diam "tercengang" sekitar 1.5 detik (1500 ms) sebelum ganti scene ke tulisan Game Over
+        // beri jeda efek diam sekitar 1.5 detik (1500 ms) sebelum ganti scene ke tulisan Game Over
         this.time.delayedCall(1500, () => {
             // Hapus semua object grafis buatan mereka untuk bersihkan memori scene
             this.player.destroy();
             this.bot.destroy();
             this.food.sprite.destroy();
             
-            // Panggil file scene selanjutnya dan kirimkan parameter data historis permainan!
+            // Panggil file scene selanjutnya 
             this.scene.start('GameOver', { 
                 result: message,
                 playerLength: this.player.getLength(),

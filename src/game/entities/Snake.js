@@ -1,24 +1,17 @@
 export default class Snake {
-    // Konstruktor ini dipanggil saat kita membuat objek ular baru
-    // scene: mereferensikan Phaser scene yang sedang aktif
-    // x, y: posisi awal (dalam grid koordinat, bukan piksel)
-    // tintColor: warna dasar untuk ular (bisa dibiarkan putih / 0xffffff)
-    // dirX, dirY: arah pergerakan awal ular
+
     constructor(scene, x, y, tintColor, dirX = 1, dirY = 0) {
         this.scene = scene;
         
-        // this.body menyimpan array dari posisi tiap bagian tubuh ular {x, y}
-        // Indeks 0 selalu merupakan posisi KEPALA ular.
+        // menyimpan array dari posisi tiap bagian tubuh ular {x, y}
         this.body = []; 
         
-        // this.sprites menyimpan gambar/sprite Phaser untuk setiap bagian tubuh
-        // Jumlahnya akan selalu sama dengan panjang this.body
+        // menyimpan gambar/sprite Phaser untuk setiap bagian tubuh
         this.sprites = []; 
         
         this.tintColor = tintColor; 
         
         // Menyimpan arah pergerakan saat ini dan arah pergerakan selanjutnya
-        // Dipisah agar ular tidak bisa berbalik arah 180 derajat dalam satu langkah/tick
         this.direction = { x: dirX, y: dirY };
         this.nextDirection = { x: dirX, y: dirY };
         
@@ -60,7 +53,6 @@ export default class Snake {
     // Fungsi untuk mengubah arah pergerakan ular (dipanggil oleh kontrol pemain atau bot AI)
     setDirection(x, y) {
         // Mencegah ular berbalik arah 180 derajat (misal dari kanan langsung ke kiri)
-        // Karena jika berbalik 180 derajat, ular akan langsung menabrak lehernya sendiri
         if (this.body.length > 1) {
             // Jika sedang bergerak vertikal (x !== 0), tidak boleh langsung bergerak ke arah horizontal lawannya (x === -direction.x)
             if (this.direction.x !== 0 && x === -this.direction.x) return;
@@ -85,7 +77,7 @@ export default class Snake {
             y: head.y + this.direction.y
         };
 
-        // Masukkan kepala baru ke bagian paling depan array body (unshift)
+        // Masukkan kepala baru ke bagian paling depan array body 
         this.body.unshift(newHead);
         
         // Pastikan jumlah sprite kita cukup untuk menggambar panjang ular saat ini
@@ -140,7 +132,6 @@ export default class Snake {
         if (i === 0) {
             let next = this.body[1]; // Potongan leher
             if (!next) {
-                // Jika hanya ada 1 segment (meskipun di game kita minimal ada 2)
                 if (this.direction.x === 1) return 'head_right';
                 if (this.direction.x === -1) return 'head_left';
                 if (this.direction.y === -1) return 'head_up';
@@ -165,9 +156,6 @@ export default class Snake {
             const dx = prev.x - seg.x;
             const dy = prev.y - seg.y;
             
-            // Misal: Jika badan di depan ekor berada di sebelah kanan (dx=1),
-            // itu berarti ular sedang bergerak/menghadap ke kanan, 
-            // sehingga ujung ekor harus menghadap ke kiri (menjauhi badan).
             if (dx === 1) return 'tail_left';
             if (dx === -1) return 'tail_right';
             if (dy === -1) return 'tail_down';
@@ -212,11 +200,10 @@ export default class Snake {
             
             sprite.setVisible(true); // Pastikan sprite tampil
             
-            // Ubah tekstur gambar (kepala/badan/ekor/belokan) memanggil logika getSegmentTexture di atas
+            // Ubah tekstur gambar (kepala/badan/ekor/belokan) memanggil logika getSegmentTexture 
             sprite.setTexture(this.getSegmentTexture(i));
             
             // Konversikan kordinat grid menjadi koordinat piksel Phaser
-            // Misalnya grid x=5, dengan cellSize 32, maka x piksel menjadi 160
             sprite.x = segment.x * cellSize;
             sprite.y = segment.y * cellSize;
             
